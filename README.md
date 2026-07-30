@@ -239,68 +239,76 @@ ARIA tabs (`role="tablist"` / `role="tab"` / `aria-controls`) are also supported
 ## Copy prompt — Ask AI to install URLSync
 
 Copy the prompt below into Cursor, Claude, ChatGPT, or another coding agent.
-Replace the values in `[BRACKETS]` before sending it.
+Attach or reference your HTML file, then send the prompt without editing it.
 
 ```text
-You are a coding agent. Integrate URLSync.js v0.3.0 into my HTML file.
+Integrate URLSync.js v0.3.0 into the HTML file(s) I attached or referenced.
+Make the changes directly; do not only explain them. If no HTML file is
+available, ask me for it before proceeding.
 
-Target:
-- HTML: [PATH_TO_HTML_FILE]
-- URLSync script: [LOCAL_PATH_OR_CDN_URL]
+Use this exact pinned CDN URL:
+https://cdn.jsdelivr.net/gh/javier1234559/url-sync@v0.3.0/url-sync.min.js
 
-Goals:
-- Sync pages and tabs with query parameters.
-- Use the browser's native hash for sections.
-- Support deep links, refresh restoration, Copy Link, and browser Back/Forward.
-- The resulting URL should look like:
+URLSync's job:
+- Sync the active page and visible tab path to query parameters.
+- Use the browser's native hash only for sections.
+- Restore UI state on direct links and refresh.
+- Support browser Back/Forward and shareable links.
+- Produce URLs such as:
   ?page=lesson1&tab=l1-classroom&tab=c-examples#exercise-1
 
-Requirements:
-1. Read and analyze the complete HTML, especially its navigation, page panels,
-   tab buttons, tab panels, next/previous buttons, and section IDs.
-2. Preserve the UI, CSS, lesson content, exercise logic, localStorage, timers,
-   quizzes, and all unrelated features.
-3. Do not install a framework, npm package, or other dependency.
-4. If the markup already follows these conventions, reuse it without adding
-   redundant attributes:
+Integration procedure:
+1. Read the complete HTML and its existing JavaScript before editing. Identify:
+   - Page/navigation triggers and their page panels
+   - Tab bars, tab buttons, and tab panels, including nested tabs
+   - Next/previous navigation buttons
+   - Linkable sections and existing Copy Link controls
+2. Preserve the visual design, CSS, content, accessibility, responsive behavior,
+   exercises, quizzes, timers, media, forms, localStorage, and unrelated logic.
+   Do not add a framework, npm package, build step, or other dependency.
+3. Reuse these zero-config conventions wherever they already exist:
    - Page trigger: data-page="lesson1"
-   - Page panel: id="page-lesson1" and class="page"
+   - Matching page panel: class="page" id="page-lesson1"
    - Tab bar: class="tab-bar" data-group="l1tabs"
    - Tab button: class="tab-btn" data-tab="l1-intro"
-   - Tab panel: class="tab-panel"
+   - Matching tab panel: class="tab-panel"
      data-panel-group="l1tabs" data-panel="l1-intro"
-5. For non-standard markup, prefer adding the minimum data-urlsync-* attributes
-   instead of rewriting the HTML:
+4. For non-standard markup, add only the minimum explicit attributes needed:
    - data-urlsync-page / data-urlsync-page-id
    - data-urlsync-tabs / data-urlsync-tab
    - data-urlsync-panel-group / data-urlsync-panel
    - data-urlsync-goto-tab="group:tabId"
-6. Every linkable section must have a stable ID. Link to it with
-   href="#section-id" or data-urlsync-goto-section="section-id".
-7. If the page needs a sharing button, add:
+   Do not rewrite otherwise working markup just to match the examples.
+5. Give every linkable section a unique, stable id. Use href="#section-id" for
+   normal anchor links, or data-urlsync-goto-section="section-id" for a button.
+6. Preserve existing next/previous controls. Map non-standard controls with
+   data-urlsync-goto-tab="group:tabId" when automatic detection is insufficient.
+7. Reuse an existing share button when possible. If the page needs one, add:
    <button type="button" data-urlsync-copy>Copy Link</button>
-   Do not add another button if the page already has equivalent functionality.
-8. Add the script once, immediately before </body>:
-   <script src="[LOCAL_PATH_OR_CDN_URL]"></script>
+8. Add these scripts exactly once, immediately before </body> and after the
+   page's existing markup:
+   <script src="https://cdn.jsdelivr.net/gh/javier1234559/url-sync@v0.3.0/url-sync.min.js"></script>
    <script>URLSync.init();</script>
-9. Review the existing JavaScript navigation. Only remove or adjust handlers
-   that conflict with or duplicate URLSync; preserve unrelated logic.
-10. Do not modify URLSync.js or url-sync.min.js.
+9. Review existing page/tab URL or navigation handlers. Remove or adjust only
+   code that conflicts with or duplicates URLSync. Keep unrelated behavior.
+10. Do not modify, recreate, or inline the URLSync library itself. Do not use an
+    unversioned CDN URL. If the HTML has no pages, tabs, or sections, do not
+    invent UI; integrate only the applicable features.
 
-After editing, verify:
-- Clicking a page updates ?page=...
-- Clicking a tab updates &tab=...
-- Nested tabs create multiple &tab=... values in the correct order
-- Sections use #section-id
-- Refresh restores the correct UI
-- Back/Forward works
-- Legacy or invalid URL values do not crash the page
+Verify the finished HTML:
+- No console errors
+- Page clicks update ?page=...
+- Tab clicks append &tab=... in visible nesting order
+- Hidden pages and inactive nested tabs are omitted from the URL
+- Section links use #section-id
+- Direct deep links and refresh restore the correct page/tab/section
+- Back/Forward restores prior UI states
+- Copy Link copies the complete current URL
+- Invalid or legacy URL values do not crash the page
+- Existing exercises and unrelated interactions still work
 
-Finally, report:
-- Files changed
-- Attributes and scripts added
-- Existing logic adjusted and why
-- Verification results
+Finally, report the files changed, attributes/scripts added, conflicting logic
+adjusted, and verification results.
 ```
 
 ### Short AI prompt
@@ -308,14 +316,15 @@ Finally, report:
 Use this shorter version when the HTML already follows the conventions:
 
 ```text
-Integrate URLSync.js v0.3.0 into [HTML_FILE] using [LOCAL_OR_CDN_URL].
-Preserve the UI and all unrelated logic. Reuse data-page, #page-*,
-.tab-bar[data-group], .tab-btn[data-tab], and
-.tab-panel[data-panel-group][data-panel]. Only add data-urlsync-* attributes
-when the existing markup is insufficient. Pages and tabs use query parameters;
-sections use hashes: ?page=lesson1&tab=l1-classroom#exercise-1.
-Initialize URLSync.init() exactly once before </body>, resolve any duplicate
-navigation handlers, then verify deep links, refresh, and Back/Forward.
+Integrate URLSync.js v0.3.0 into the attached HTML using this exact CDN:
+https://cdn.jsdelivr.net/gh/javier1234559/url-sync@v0.3.0/url-sync.min.js
+Make the changes directly while preserving the UI and unrelated logic. Reuse
+data-page/#page-*, .tab-bar[data-group], .tab-btn[data-tab], and
+.tab-panel[data-panel-group][data-panel]. Add minimal data-urlsync-* attributes
+only when automatic detection is insufficient. Add the CDN script followed by
+URLSync.init() exactly once before </body>. Pages/tabs use query parameters and
+sections use native hashes. Verify direct links, refresh, Copy Link, and browser
+Back/Forward, then report the changes and test results.
 ```
 
 ---

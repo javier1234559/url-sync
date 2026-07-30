@@ -231,9 +231,19 @@ async function main() {
     assert(urlState === '?page=install', 'installation guide has a deep link');
     assert(
       await page.evaluate(() =>
-        document.getElementById('aiInstallPrompt').value.includes('URLSync.js v0.3.0')
+        document
+          .getElementById('aiInstallPrompt')
+          .value.includes(
+            'https://cdn.jsdelivr.net/gh/javier1234559/url-sync@v0.3.0/url-sync.min.js'
+          )
       ),
-      'AI prompt is present'
+      'AI prompt includes the pinned CDN URL'
+    );
+    assert(
+      await page.evaluate(
+        () => !document.getElementById('aiInstallPrompt').value.includes('[LOCAL_')
+      ),
+      'AI prompt has no setup placeholders'
     );
     await page.click('#copyAIPrompt');
     await page.waitForTimeout(50);
