@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>URLSync.js Demo</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-soft: #1e3a5f;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 0.75rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    aside h1 {
+      font-size: 0.95rem;
+      margin: 0 0 0.25rem;
+      padding: 0 0.5rem;
+    }
+    aside .sub {
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 0 0.5rem 1rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+    }
+    .nav-item:hover { background: #243044; color: var(--text); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: #93c5fd;
+      font-weight: 600;
+    }
+    main { padding: 1.5rem 2rem 4rem; max-width: 860px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding: 0.75rem 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+    .toolbar code {
+      background: #0b1220;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #243044;
+      color: var(--text);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-sm { font-size: 0.8rem; padding: 0.3rem 0.6rem; }
+    .btn-outline { background: transparent; }
+    .btn[data-urlsync-copied="true"] {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    h2 { margin-top: 0; }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+    }
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin: 1rem 0 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .tab-btn:hover { color: var(--text); background: #243044; }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: #93c5fd;
+      border-color: #2563eb55;
+      font-weight: 600;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+    .lesson-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 0.5rem 0;
+      background: #121a27;
+    }
+    .section-target {
+      scroll-margin-top: 1rem;
+      border-left: 3px solid var(--accent);
+      padding-left: 0.85rem;
+      margin-top: 1.5rem;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: var(--accent-soft);
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .install-code {
+      display: block;
+      overflow-x: auto;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      color: #bfdbfe;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .prompt-box {
+      display: block;
+      width: 100%;
+      min-height: 460px;
+      resize: vertical;
+      margin-top: 0.75rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: #0b1220;
+      color: #dbeafe;
+      font: 0.8rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .prompt-box:focus { border-color: var(--accent); }
+    .copy-status {
+      min-height: 1.25rem;
+      color: var(--ok);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>URLSync Demo</h1>
+    <div class="sub">phase1-bascom conventions</div>
+    <div class="nav-item active" data-page="overview"><span>🏠</span> Overview</div>
+    <div class="nav-item" data-page="phase1"><span>🌱</span> Phase 1</div>
+    <div class="nav-item" data-page="lesson1"><span>📘</span> Lesson 1</div>
+    <div class="nav-item" data-page="lesson2"><span>📗</span> Lesson 2</div>
+    <div class="nav-item" data-page="install"><span>🤖</span> Install with AI</div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <strong>URL state:</strong>
+      <code id="hashPreview">(empty)</code>
+      <button type="button" class="btn" data-urlsync-copy>Copy Link</button>
+      <button type="button" class="btn btn-outline" id="btnDeepLink">Open deep link</button>
+    </div>
+
+    <!-- ========== OVERVIEW ========== -->
+    <div class="page active" id="page-overview">
+      <span class="pill">Course</span>
+      <h2>Overview</h2>
+      <p class="muted">Zero-config demo. Pages and tabs use query parameters; sections use native hashes. Refresh or share the link to restore state.</p>
+      <div class="card">
+        <p><strong>Try this:</strong></p>
+        <ol>
+          <li>Open Phase 1 → Lesson 1</li>
+          <li>Switch to tab “2 · Classroom”</li>
+          <li>Open nested tab “B · Examples”</li>
+          <li>Click “Jump to exercise”</li>
+          <li>Copy Link, open in a new tab, or use Back / Forward</li>
+        </ol>
+        <button type="button" class="btn btn-primary" data-page="phase1">Start Phase 1 →</button>
+      </div>
+    </div>
+
+    <!-- ========== INSTALL WITH AI ========== -->
+    <div class="page" id="page-install">
+      <span class="pill">Setup</span>
+      <h2>Install URLSync with AI</h2>
+      <p class="muted">Choose a script URL, copy the prompt, and send it to your coding agent together with the target HTML file.</p>
+
+      <div class="card">
+        <h3>1 · Choose the script source</h3>
+        <p><strong>Local file:</strong></p>
+        <code class="install-code">&lt;script src="./url-sync.min.js">&lt;/script></code>
+        <p><strong>jsDelivr:</strong></p>
+        <code class="install-code">&lt;script src="https://cdn.jsdelivr.net/gh/OWNER/REPO@v0.3.0/url-sync.min.js">&lt;/script></code>
+        <p class="muted">Replace <code>OWNER/REPO</code> with your GitHub username and repository.</p>
+      </div>
+
+      <div class="card">
+        <h3>2 · Copy this installation prompt</h3>
+        <p class="muted">Before sending, replace the two values inside square brackets.</p>
+        <button type="button" class="btn btn-primary" id="copyAIPrompt">Copy AI Prompt</button>
+        <span class="copy-status" id="copyPromptStatus" role="status" aria-live="polite"></span>
+        <textarea class="prompt-box" id="aiInstallPrompt" readonly spellcheck="false">Bạn là coding agent. Hãy tích hợp URLSync.js v0.3.0 vào file HTML của tôi.
+
+File cần sửa:
+- HTML: [ĐƯỜNG_DẪN_FILE_HTML]
+- URLSync script: [ĐƯỜNG_DẪN_LOCAL_HOẶC_CDN_URL]
+
+Mục tiêu:
+- Đồng bộ page và tab với query parameters.
+- Dùng hash chuẩn của trình duyệt cho section.
+- Hỗ trợ deep link, refresh, Copy Link và browser Back/Forward.
+- URL kết quả có dạng:
+  ?page=lesson1&tab=l1-classroom&tab=c-examples#exercise-1
+
+Yêu cầu thực hiện:
+1. Đọc và phân tích toàn bộ HTML, đặc biệt là navigation, page panels,
+   tab buttons, tab panels, next/previous buttons và section IDs.
+2. Giữ nguyên giao diện, CSS, nội dung bài học, exercise logic, localStorage,
+   timer, quiz và các tính năng không liên quan.
+3. Không cài framework, npm package hoặc dependency khác.
+4. Nếu markup hiện tại đã theo convention bên dưới thì tái sử dụng:
+   - Page trigger: data-page="lesson1"
+   - Page panel: id="page-lesson1" và class="page"
+   - Tab bar: class="tab-bar" data-group="l1tabs"
+   - Tab button: class="tab-btn" data-tab="l1-intro"
+   - Tab panel: class="tab-panel"
+     data-panel-group="l1tabs" data-panel="l1-intro"
+5. Với markup không theo convention, ưu tiên thêm data-urlsync-* tối thiểu:
+   - data-urlsync-page / data-urlsync-page-id
+   - data-urlsync-tabs / data-urlsync-tab
+   - data-urlsync-panel-group / data-urlsync-panel
+   - data-urlsync-goto-tab="group:tabId"
+6. Section phải có id ổn định. Link tới section dùng href="#section-id"
+   hoặc data-urlsync-goto-section="section-id".
+7. Nếu trang cần nút chia sẻ, thêm:
+   <button type="button" data-urlsync-copy>Copy Link</button>
+   Không thêm nút nếu trang đã có chức năng tương đương.
+8. Thêm script ngay trước </body>, chỉ một lần:
+   <script src="[ĐƯỜNG_DẪN_LOCAL_HOẶC_CDN_URL]"></script>
+   <script>URLSync.init();</script>
+9. Kiểm tra JavaScript navigation hiện có. Chỉ loại bỏ hoặc điều chỉnh handler
+   bị xung đột/trùng chức năng với URLSync; không xóa logic không liên quan.
+10. Không thay đổi URLSync.js hoặc url-sync.min.js.
+
+Sau khi sửa, hãy kiểm tra:
+- Click page cập nhật ?page=...
+- Click tab cập nhật &tab=...
+- Nested tab tạo nhiều &tab=... theo đúng thứ tự
+- Section dùng #section-id
+- Refresh khôi phục đúng UI
+- Back/Forward hoạt động
+- URL cũ hoặc giá trị không hợp lệ không làm trang bị crash
+
+Cuối cùng, báo cáo ngắn:
+- Những file đã sửa
+- Những attribute/script đã thêm
+- Logic cũ nào đã điều chỉnh và lý do
+- Kết quả kiểm tra</textarea>
+      </div>
+
+      <div class="card">
+        <h3>3 · Verify after installation</h3>
+        <ol>
+          <li>Click a page and confirm <code>?page=...</code> appears.</li>
+          <li>Click tabs and confirm one or more <code>&amp;tab=...</code> values appear.</li>
+          <li>Open a section and confirm the URL ends with <code>#section-id</code>.</li>
+          <li>Refresh, then test browser Back and Forward.</li>
+        </ol>
+        <button type="button" class="btn btn-outline" data-page="overview">← Back to demo</button>
+      </div>
+    </div>
+
+    <!-- ========== PHASE 1 ========== -->
+    <div class="page" id="page-phase1">
+      <span class="pill">Phase 1 · Foundation</span>
+      <h2>Phase 1</h2>
+      <p class="muted">Module list — same <code>data-page</code> pattern as the live course page.</p>
+
+      <div class="lesson-card">
+        <div>
+          <strong>Lesson 1 — Course Overview &amp; Personal Introductions</strong>
+          <div class="muted">Classroom language · spelling · numbers</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-page="lesson1">Open lesson →</button>
+      </div>
+
+      <div class="lesson-card">
+        <div>
+          <strong>Lesson 2 — DOB, Numbers &amp; Hobby</strong>
+          <div class="muted">Sentence builder · speaking</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-page="lesson2">Open lesson →</button>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" class="btn btn-outline" data-page="overview">← Overview</button>
+      </div>
+    </div>
+
+    <!-- ========== LESSON 1 ========== -->
+    <div class="page" id="page-lesson1">
+      <span class="pill">Lesson 1</span>
+      <h2>Course Overview &amp; Personal Introductions</h2>
+
+      <div class="tab-bar" data-group="l1tabs">
+        <button type="button" class="tab-btn active" data-tab="l1-intro">1 · Warm-up</button>
+        <button type="button" class="tab-btn" data-tab="l1-classroom">2 · Classroom</button>
+        <button type="button" class="tab-btn" data-tab="l1-spelling">3 · Spelling</button>
+        <button type="button" class="tab-btn" data-tab="l1-practice">4 · Practice</button>
+      </div>
+
+      <div class="tab-panel active" data-panel-group="l1tabs" data-panel="l1-intro">
+        <div class="card">
+          <h3>Warm-up</h3>
+          <p>Introduce yourself in one sentence. URLSync tracks this tab as <code>?page=lesson1&amp;tab=l1-intro</code>.</p>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" data-l1tab="l1-classroom">Next: Classroom →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel-group="l1tabs" data-panel="l1-classroom">
+        <div class="card">
+          <h3>Classroom Language</h3>
+          <p>Nested tabs use repeated query parameters, for example <code>?page=lesson1&amp;tab=l1-classroom&amp;tab=c-examples</code>.</p>
+
+          <div class="tab-bar" data-group="l1class">
+            <button type="button" class="tab-btn active" data-tab="c-phrases">A · Phrases</button>
+            <button type="button" class="tab-btn" data-tab="c-examples">B · Examples</button>
+          </div>
+
+          <div class="tab-panel active" data-panel-group="l1class" data-panel="c-phrases">
+            <p><strong>Useful phrases:</strong> “Can you repeat?”, “How do you spell that?”</p>
+          </div>
+          <div class="tab-panel" data-panel-group="l1class" data-panel="c-examples">
+            <p><strong>Dialogue example:</strong> Tutor asks your name → you spell it aloud.</p>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline" data-l1tab="l1-intro">← Warm-up</button>
+            <button type="button" class="btn btn-primary" data-l1tab="l1-spelling">Next: Spelling →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel-group="l1tabs" data-panel="l1-spelling">
+        <div class="card">
+          <h3>Name &amp; Spelling</h3>
+          <p>Practice the alphabet. Jump to the exercise section below.</p>
+          <button type="button" class="btn btn-outline" data-urlsync-goto-section="ex-l1-spell">Jump to exercise ↓</button>
+
+          <div class="section-target" id="ex-l1-spell" data-urlsync-section="ex-l1-spell">
+            <h4>Exercise: Spell your name</h4>
+            <p class="muted">This block is the native <code>#ex-l1-spell</code> anchor target.</p>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline" data-l1tab="l1-classroom">← Classroom</button>
+            <button type="button" class="btn btn-primary" data-l1tab="l1-practice">Next: Practice →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel-group="l1tabs" data-panel="l1-practice">
+        <div class="card">
+          <h3>Practice &amp; Speaking</h3>
+          <p>Say three sentences out loud. Then go to Lesson 2.</p>
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline" data-l1tab="l1-spelling">← Spelling</button>
+            <button type="button" class="btn btn-outline" data-page="phase1">← Back to Phase 1</button>
+            <button type="button" class="btn btn-primary" data-page="lesson2">Next lesson →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== LESSON 2 ========== -->
+    <div class="page" id="page-lesson2">
+      <span class="pill">Lesson 2</span>
+      <h2>Introductions with DOB &amp; Hobby</h2>
+
+      <div class="tab-bar" data-group="l2tabs">
+        <button type="button" class="tab-btn active" data-tab="l2-intro">1 · Warm-up</button>
+        <button type="button" class="tab-btn" data-tab="l2-vocab">2 · Vocabulary</button>
+        <button type="button" class="tab-btn" data-tab="l2-speaking">3 · Speaking</button>
+      </div>
+
+      <div class="tab-panel active" data-panel-group="l2tabs" data-panel="l2-intro">
+        <div class="card">
+          <h3>Warm-up</h3>
+          <p>Review Lesson 1 introductions, then add your date of birth.</p>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" data-l2tab="l2-vocab">Next: Vocabulary →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel-group="l2tabs" data-panel="l2-vocab">
+        <div class="card">
+          <h3>Hobby Vocabulary</h3>
+          <p>Five hobby phrases for everyday talk.</p>
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline" data-l2tab="l2-intro">← Warm-up</button>
+            <button type="button" class="btn btn-primary" data-l2tab="l2-speaking">Next: Speaking →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel-group="l2tabs" data-panel="l2-speaking">
+        <div class="card">
+          <h3>Speaking</h3>
+          <p>Describe your hobby using frequency + place + time.</p>
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline" data-l2tab="l2-vocab">← Vocabulary</button>
+            <button type="button" class="btn btn-outline" data-page="phase1">← Back to Phase 1</button>
+            <button type="button" class="btn btn-outline" data-page="overview">Overview</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../url-sync.js"></script>
+  <script>
+    URLSync.init({ debug: true });
+
+    function refreshURLPreview() {
+      var el = document.getElementById('hashPreview');
+      el.textContent = (location.search + location.hash) || '(empty)';
+    }
+    refreshURLPreview();
+    window.addEventListener('hashchange', refreshURLPreview);
+    window.addEventListener('popstate', refreshURLPreview);
+    document.addEventListener('click', function () {
+      setTimeout(refreshURLPreview, 0);
+    });
+
+    document.getElementById('btnDeepLink').addEventListener('click', function () {
+      URLSync.setState({
+        page: 'lesson1',
+        tabs: {
+          l1tabs: 'l1-classroom',
+          l1class: 'c-examples'
+        }
+      });
+      refreshURLPreview();
+    });
+
+    document.getElementById('copyAIPrompt').addEventListener('click', function () {
+      var button = this;
+      var prompt = document.getElementById('aiInstallPrompt');
+      var status = document.getElementById('copyPromptStatus');
+
+      function showResult(ok) {
+        status.textContent = ok ? ' Copied!' : ' Copy failed — select the text manually.';
+        button.setAttribute('data-urlsync-copied', ok ? 'true' : 'false');
+        setTimeout(function () {
+          status.textContent = '';
+          button.removeAttribute('data-urlsync-copied');
+        }, 2000);
+      }
+
+      function fallbackCopy() {
+        prompt.focus();
+        prompt.select();
+        try {
+          showResult(document.execCommand('copy'));
+        } catch (error) {
+          showResult(false);
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(prompt.value).then(
+          function () { showResult(true); },
+          fallbackCopy
+        );
+      } else {
+        fallbackCopy();
+      }
+    });
+  </script>
+</body>
+</html>
