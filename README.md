@@ -69,13 +69,11 @@ If your HTML is inside a subfolder, adjust the relative path:
 Use a fixed release version in production:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/OWNER/REPO@v0.3.0/url-sync.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/javier1234559/url-sync@v0.3.0/url-sync.min.js"></script>
 <script>
   URLSync.init();
 </script>
 ```
-
-Replace `OWNER` and `REPO` with your GitHub username and repository name.
 
 ### Verify the installation
 
@@ -118,7 +116,7 @@ Replace `OWNER` and `REPO` with your GitHub username and repository name.
 
   <button data-urlsync-copy>Copy Link</button>
 
-  <script src="https://cdn.jsdelivr.net/gh/USER/REPO@version/url-sync.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/javier1234559/url-sync@v0.3.0/url-sync.min.js"></script>
   <script>URLSync.init();</script>
 </body>
 </html>
@@ -244,65 +242,65 @@ Copy the prompt below into Cursor, Claude, ChatGPT, or another coding agent.
 Replace the values in `[BRACKETS]` before sending it.
 
 ```text
-Bạn là coding agent. Hãy tích hợp URLSync.js v0.3.0 vào file HTML của tôi.
+You are a coding agent. Integrate URLSync.js v0.3.0 into my HTML file.
 
-File cần sửa:
-- HTML: [ĐƯỜNG_DẪN_FILE_HTML]
-- URLSync script: [ĐƯỜNG_DẪN_LOCAL_HOẶC_CDN_URL]
+Target:
+- HTML: [PATH_TO_HTML_FILE]
+- URLSync script: [LOCAL_PATH_OR_CDN_URL]
 
-Mục tiêu:
-- Đồng bộ page và tab với query parameters.
-- Dùng hash chuẩn của trình duyệt cho section.
-- Hỗ trợ deep link, refresh, Copy Link và browser Back/Forward.
-- URL kết quả có dạng:
+Goals:
+- Sync pages and tabs with query parameters.
+- Use the browser's native hash for sections.
+- Support deep links, refresh restoration, Copy Link, and browser Back/Forward.
+- The resulting URL should look like:
   ?page=lesson1&tab=l1-classroom&tab=c-examples#exercise-1
 
-Yêu cầu thực hiện:
-1. Đọc và phân tích toàn bộ HTML, đặc biệt là navigation, page panels,
-   tab buttons, tab panels, next/previous buttons và section IDs.
-2. Giữ nguyên giao diện, CSS, nội dung bài học, exercise logic, localStorage,
-   timer, quiz và các tính năng không liên quan.
-3. Không cài framework, npm package hoặc dependency khác.
-4. Nếu markup hiện tại đã theo convention bên dưới thì tái sử dụng, không thêm
-   attribute dư thừa:
+Requirements:
+1. Read and analyze the complete HTML, especially its navigation, page panels,
+   tab buttons, tab panels, next/previous buttons, and section IDs.
+2. Preserve the UI, CSS, lesson content, exercise logic, localStorage, timers,
+   quizzes, and all unrelated features.
+3. Do not install a framework, npm package, or other dependency.
+4. If the markup already follows these conventions, reuse it without adding
+   redundant attributes:
    - Page trigger: data-page="lesson1"
-   - Page panel: id="page-lesson1" và class="page"
+   - Page panel: id="page-lesson1" and class="page"
    - Tab bar: class="tab-bar" data-group="l1tabs"
    - Tab button: class="tab-btn" data-tab="l1-intro"
    - Tab panel: class="tab-panel"
      data-panel-group="l1tabs" data-panel="l1-intro"
-5. Với markup không theo convention, ưu tiên thêm data-urlsync-* tối thiểu
-   thay vì viết lại HTML:
+5. For non-standard markup, prefer adding the minimum data-urlsync-* attributes
+   instead of rewriting the HTML:
    - data-urlsync-page / data-urlsync-page-id
    - data-urlsync-tabs / data-urlsync-tab
    - data-urlsync-panel-group / data-urlsync-panel
    - data-urlsync-goto-tab="group:tabId"
-6. Section phải có id ổn định. Link tới section dùng href="#section-id"
-   hoặc data-urlsync-goto-section="section-id".
-7. Nếu trang cần nút chia sẻ, thêm:
+6. Every linkable section must have a stable ID. Link to it with
+   href="#section-id" or data-urlsync-goto-section="section-id".
+7. If the page needs a sharing button, add:
    <button type="button" data-urlsync-copy>Copy Link</button>
-   Không thêm nút nếu trang đã có chức năng tương đương.
-8. Thêm script ngay trước </body>, chỉ một lần:
-   <script src="[ĐƯỜNG_DẪN_LOCAL_HOẶC_CDN_URL]"></script>
+   Do not add another button if the page already has equivalent functionality.
+8. Add the script once, immediately before </body>:
+   <script src="[LOCAL_PATH_OR_CDN_URL]"></script>
    <script>URLSync.init();</script>
-9. Kiểm tra JavaScript navigation hiện có. Chỉ loại bỏ hoặc điều chỉnh handler
-   bị xung đột/trùng chức năng với URLSync; không xóa logic không liên quan.
-10. Không thay đổi URLSync.js hoặc url-sync.min.js.
+9. Review the existing JavaScript navigation. Only remove or adjust handlers
+   that conflict with or duplicate URLSync; preserve unrelated logic.
+10. Do not modify URLSync.js or url-sync.min.js.
 
-Sau khi sửa, hãy kiểm tra:
-- Click page cập nhật ?page=...
-- Click tab cập nhật &tab=...
-- Nested tab tạo nhiều &tab=... theo đúng thứ tự
-- Section dùng #section-id
-- Refresh khôi phục đúng UI
-- Back/Forward hoạt động
-- URL cũ hoặc giá trị không hợp lệ không làm trang bị crash
+After editing, verify:
+- Clicking a page updates ?page=...
+- Clicking a tab updates &tab=...
+- Nested tabs create multiple &tab=... values in the correct order
+- Sections use #section-id
+- Refresh restores the correct UI
+- Back/Forward works
+- Legacy or invalid URL values do not crash the page
 
-Cuối cùng, báo cáo ngắn:
-- Những file đã sửa
-- Những attribute/script đã thêm
-- Logic cũ nào đã điều chỉnh và lý do
-- Kết quả kiểm tra
+Finally, report:
+- Files changed
+- Attributes and scripts added
+- Existing logic adjusted and why
+- Verification results
 ```
 
 ### Short AI prompt
@@ -310,15 +308,14 @@ Cuối cùng, báo cáo ngắn:
 Use this shorter version when the HTML already follows the conventions:
 
 ```text
-Tích hợp URLSync.js v0.3.0 vào [FILE_HTML] bằng script
-[LOCAL_OR_CDN_URL]. Giữ nguyên UI và toàn bộ logic không liên quan.
-Tái sử dụng data-page, #page-*, .tab-bar[data-group],
-.tab-btn[data-tab], và .tab-panel[data-panel-group][data-panel].
-Chỉ thêm data-urlsync-* khi markup hiện tại không đủ rõ.
-Page/tab dùng query parameters; section dùng hash:
-?page=lesson1&tab=l1-classroom#exercise-1.
-Khởi tạo URLSync.init() đúng một lần trước </body>, xử lý handler navigation
-bị trùng nếu có, rồi kiểm tra deep link, refresh và Back/Forward.
+Integrate URLSync.js v0.3.0 into [HTML_FILE] using [LOCAL_OR_CDN_URL].
+Preserve the UI and all unrelated logic. Reuse data-page, #page-*,
+.tab-bar[data-group], .tab-btn[data-tab], and
+.tab-panel[data-panel-group][data-panel]. Only add data-urlsync-* attributes
+when the existing markup is insufficient. Pages and tabs use query parameters;
+sections use hashes: ?page=lesson1&tab=l1-classroom#exercise-1.
+Initialize URLSync.init() exactly once before </body>, resolve any duplicate
+navigation handlers, then verify deep links, refresh, and Back/Forward.
 ```
 
 ---
@@ -402,16 +399,14 @@ git push origin v0.3.0
 **jsDelivr (prefer a version tag — avoids bad cache):**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/OWNER/REPO@v0.3.0/url-sync.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/javier1234559/url-sync@v0.3.0/url-sync.min.js"></script>
 ```
 
 **GitHub raw / Pages:**
 
 ```html
-<script src="https://OWNER.github.io/REPO/url-sync.min.js"></script>
+<script src="https://javier1234559.github.io/url-sync/url-sync.min.js"></script>
 ```
-
-Replace `OWNER` / `REPO` with your GitHub user and repository name.
 
 ---
 
